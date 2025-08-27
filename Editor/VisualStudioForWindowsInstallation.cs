@@ -44,7 +44,7 @@ namespace Microsoft.Unity.VisualStudio.Editor
 		};
 
 		private static string _vsWherePath = null;
-		private static readonly IGenerator _generator = GeneratorFactory.GetInstance(GeneratorStyle.Legacy);
+		private static readonly IGenerator _generator = GeneratorFactory.GetInstance(GeneratorStyle.SDK);
 
 		public override bool SupportsAnalyzers
 		{
