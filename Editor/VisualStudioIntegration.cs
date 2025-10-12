@@ -119,7 +119,6 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 		private static void ReceiveMessage(object sender, MessageEventArgs args)
 		{
-			Debug.Log("MESSAGE: " + args.Message.Value);
 			OnMessage(args.Message);
 		}
 
