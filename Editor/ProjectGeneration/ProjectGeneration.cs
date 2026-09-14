@@ -664,11 +664,14 @@ namespace Microsoft.Unity.VisualStudio.Editor
 			var additionalFilePaths = new List<string>();
 			var rulesetPath = string.Empty;
 			var analyzerConfigPath = string.Empty;
-			var compilerOptions = assembly.compilerOptions;
 
-			// Analyzers + ruleset provided by Unity
+#if UNITY_2020_2_OR_NEWER
+			// Analyzers + ruleset provided by Unity. Those APIs do not exist before 2020.2, so on
+			// older editors only the analyzers coming from csc.rsp (below) are used.
+			var compilerOptions = assembly.compilerOptions;
 			analyzers.AddRange(compilerOptions.RoslynAnalyzerDllPaths);
 			rulesetPath = compilerOptions.RoslynAnalyzerRulesetPath;
+#endif
 
 			// We have support in 2021.3, 2022.2 but without a backport in 2022.1
 #if UNITY_2021_3
@@ -1041,7 +1044,11 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 		private static string GetRootNamespace(Assembly assembly)
 		{
+#if UNITY_2020_2_OR_NEWER
 			return assembly.rootNamespace;
+#else
+			return EditorSettings.projectGenerationRootNamespace;
+#endif
 		}
 	}
 

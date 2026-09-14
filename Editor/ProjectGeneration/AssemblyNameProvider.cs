@@ -91,8 +91,10 @@ namespace Microsoft.Unity.VisualStudio.Editor
 						assembly.assemblyReferences,
 						assembly.compiledAssemblyReferences,
 						assembly.flags,
-						assembly.compilerOptions,
-						assembly.rootNamespace
+						assembly.compilerOptions
+#if UNITY_2020_2_OR_NEWER
+						, assembly.rootNamespace
+#endif
 					);
 				}
 			}
