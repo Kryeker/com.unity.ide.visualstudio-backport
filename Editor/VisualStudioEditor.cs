@@ -44,7 +44,13 @@ namespace Microsoft.Unity.VisualStudio.Editor
 		static void LegacyVisualStudioCodePackageDisabler()
 		{
 			// disable legacy Visual Studio Code packages
+			// CodeEditor.Editor.GetCodeEditorForPath is public since the 2021.3 baseline upstream supports, but
+			// internal (or absent) before that, so older editors use the CodeEditorCompat fallback.
+#if UNITY_2021_3_OR_NEWER
 			var editor = CodeEditor.Editor.GetCodeEditorForPath("code.cmd");
+#else
+			var editor = CodeEditorCompat.GetCodeEditorForPath("code.cmd");
+#endif
 			if (editor == null)
 				return;
 
