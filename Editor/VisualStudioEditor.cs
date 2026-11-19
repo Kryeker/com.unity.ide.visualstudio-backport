@@ -111,7 +111,16 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 		internal virtual bool TryGetVisualStudioInstallationForPath(string editorPath, bool lookupDiscoveredInstallations, out IVisualStudioInstallation installation)
 		{
-			editorPath = FileUtility.GetAbsolutePath(editorPath);
+			if (string.IsNullOrEmpty(editorPath))
+			{
+				installation = null;
+				return false;
+			}
+
+			// TrimEnd: ToCodeEditorInstallation reports paths with a trailing ' ' (round-trip pair, see
+			// comment there), and Unity may hand that spaced value back via CurrentEditorInstallation.
+			// Without this, the "devenv.exe$" discovery check below would miss it.
+			editorPath = FileUtility.GetAbsolutePath(editorPath.TrimEnd());
 
 			// lookup for well known installations
 			if (lookupDiscoveredInstallations && _discoverInstallations.Result.TryGetValue(editorPath, out installation))
@@ -317,10 +326,9 @@ namespace Microsoft.Unity.VisualStudio.Editor
 		public bool OpenProject(string path, int line, int column)
 		{
 			var editorPath = CodeEditor.CurrentEditorInstallation;
-#if  !UNITY_2019_4_39
-            // HACK(Cysharp): The parameter `path` ends with ' '. We should trim the space.
-            editorPath = editorPath.TrimEnd();
-#endif
+            // HACK(Cysharp): ToCodeEditorInstallation reports the path with a trailing ' ' (see comment
+            // there) — trim it back. Must stay in sync with that method; kept unconditional on purpose.
+            editorPath = editorPath?.TrimEnd();
 
 			if (!Discovery.TryDiscoverInstallation(editorPath, out var installation)) {
 				Debug.LogWarning($"Visual Studio executable {editorPath} is not found. Please change your settings in Edit > Preferences > External Tools.");

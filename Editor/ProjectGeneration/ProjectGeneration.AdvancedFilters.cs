@@ -59,7 +59,12 @@ namespace Microsoft.Unity.VisualStudio.Editor
 			if (_getAllPackages == null)
 			{
 				var m = typeof(PackageInfo).GetMethod("GetAll", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.FlattenHierarchy);
-				_getAllPackages = (Func<PackageInfo[]>)Delegate.CreateDelegate(typeof(Func<PackageInfo[]>), m);
+				// If Unity ever renames/removes this internal API, degrade to "no packages" instead of
+				// throwing out of the whole External Tools settings UI. The miss is cached, like the hit.
+				if (m != null)
+					_getAllPackages = (Func<PackageInfo[]>)Delegate.CreateDelegate(typeof(Func<PackageInfo[]>), m);
+				else
+					_getAllPackages = () => Array.Empty<PackageInfo>();
 			}
 
 			return _getAllPackages();

@@ -70,10 +70,12 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 		public CodeEditor.Installation ToCodeEditorInstallation()
         {
-            string path = Path;
-#if !UNITY_2019_4_39
-             path = Path + " ";/* HACK(Cysharp): Before 2019.4.21f1 */
-#endif
+            // HACK(Cysharp): Unity before 2019.4.21f1 mishandles the stored editor path, so we report it
+            // with a trailing space and trim it back on every lookup (see OpenProject and
+            // TryGetVisualStudioInstallationForPath). Kept unconditional on purpose: Unity defines no
+            // patch-level symbols (only *_OR_NEWER), so no #if can express "before 2019.4.21f1", and the
+            // append/trim pair must always stay in sync. Harmless on newer editors (self-consistent round-trip).
+            string path = Path + " ";
 			return new CodeEditor.Installation() { Name = Name, Path = path  };
 		}
 	}
