@@ -5,7 +5,9 @@
 
 using System;
 using UnityEditor;
+#if !UNITY_MSBUILD_ENABLED
 using UnityEditor.Compilation;
+#endif
 
 namespace Microsoft.Unity.VisualStudio.Editor
 {
@@ -55,6 +57,7 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 		public static bool IsInSafeMode => _lazyIsInSafeMode.Value;
 
+#if !UNITY_MSBUILD_ENABLED
 		public static Version LatestLanguageVersionSupported(Assembly assembly)
 		{
 #if UNITY_2020_2_OR_NEWER
@@ -67,5 +70,6 @@ namespace Microsoft.Unity.VisualStudio.Editor
 			return new Version(7, 3);
 #endif
 		}
+#endif
 	}
 }
