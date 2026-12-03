@@ -102,6 +102,8 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 				CreateExtraFiles(m_CurrentInstallation);
 
+				UnityRefsJunction.EnsureUnityRefsJunction(ProjectDirectory);
+
 				// Don't sync if we haven't synced before
 				var affected = affectedFiles as ICollection<string> ?? affectedFiles.ToArray();
 				var reimported = reimportedFiles as ICollection<string> ?? reimportedFiles.ToArray();
@@ -278,6 +280,8 @@ namespace Microsoft.Unity.VisualStudio.Editor
 			// Only synchronize assemblies that have associated source files and ones that we actually want in the project.
 			// This also filters out DLLs coming from .asmdef files in packages.
 			var assemblies = m_AssemblyNameProvider.GetAssemblies(ShouldFileBePartOfSolution).ToList();
+
+			UnityRefsJunction.EnsureUnityRefsJunction(ProjectDirectory);
 
 			var allAssetProjectParts = GenerateAllAssetProjectParts();
 
@@ -551,7 +555,7 @@ namespace Microsoft.Unity.VisualStudio.Editor
 			return projectBuilder.ToString();
 		}
 
-		private static string XmlFilename(string path)
+		internal static string XmlFilename(string path)
 		{
 			if (string.IsNullOrEmpty(path))
 				return path;
@@ -573,7 +577,13 @@ namespace Microsoft.Unity.VisualStudio.Editor
 
 		private void AppendReference(string fullReference, StringBuilder projectBuilder)
 		{
-			var escapedFullPath = EscapedRelativePathFor(fullReference, out _);
+			// Route Unity-install references through the Temp/UnityRefs junction so that
+			// C# Dev Kit project-data keeps them as valid in-cone relative paths.
+			// Cross-drive absolute HintPaths are mangled into an unloadable form and
+			// the language server silently drops those references (CS0518/CS0012).
+			var escapedFullPath = UnityRefsJunction.TryMapToJunction(fullReference, ProjectDirectory, out var junctioned)
+				? XmlFilename(junctioned.NormalizePathSeparators())
+				: EscapedRelativePathFor(fullReference, out _);
 			projectBuilder.Append(@"    <Reference Include=""").Append(Path.GetFileNameWithoutExtension(escapedFullPath)).Append(@""">").Append(k_WindowsNewline);
 			projectBuilder.Append("      <HintPath>").Append(escapedFullPath).Append("</HintPath>").Append(k_WindowsNewline);
 			projectBuilder.Append("      <Private>False</Private>").Append(k_WindowsNewline);
